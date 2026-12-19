@@ -1,6 +1,6 @@
 'use strict';
 // Offline-Cache für die App-Dateien (stale-while-revalidate).
-const CACHE = 'dokscan-v23';
+const CACHE = 'dokscan-v24';
 // Fremdbibliotheken (Texterkennung, PDF-Import) in einem eigenen Cache, der Updates der App übersteht.
 // Nur hochzählen, wenn sich Dateien in vendor/ ändern.
 const VENDOR = 'dokscan-vendor-1';
@@ -33,9 +33,11 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
+  // Nur eigene alte Caches löschen (Name beginnt mit „dokscan-“): Unter derselben Adresse liegen weitere Apps
+  // (z. B. BelegCheck), die sich den Cache Storage mit DokScan teilen – deren Caches bleiben unberührt.
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== VENDOR).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('dokscan-') && k !== CACHE && k !== VENDOR).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
